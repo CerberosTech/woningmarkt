@@ -13,6 +13,7 @@ import { change, yearSeries, areaDistribution, quantileBreaks, niceBreaks, class
 import { maxMortgage, ENERGY_LABELS } from './engine/affordability.mjs';
 import { transferTax, buyingCosts, nhgFee } from './engine/costs.mjs';
 import { annuitySchedule } from './engine/payments.mjs';
+import { assertRates } from './lib/rates.mjs';
 
 const SITE = 'https://cerberostech.github.io/woningmarkt';
 const BASE = '/woningmarkt';
@@ -22,7 +23,7 @@ const THEME = '#0E1A2E';
 
 const read = f => JSON.parse(fs.readFileSync(f, 'utf8'));
 const housing = read('data/housing.json');
-const rates = read('data/rates.json');
+const rates = read(process.env.RATES_FILE || 'data/rates.json');
 const lenders = read('data/lender-rates.json');
 const params = read('data/params-2026.json');
 const geoGm = read('data/geo-gemeente.json');
@@ -105,6 +106,7 @@ const bySlug = Object.fromEntries(CITIES.map(c => [c.slug, c]));
 
 // Rates
 const series = rates.series;
+assertRates(rates);
 const lastObs = k => [...series[k].data].reverse().find(d => d.rate != null);
 const obsMonthsBack = (k, n) => { const d = series[k].data.filter(x => x.rate != null); return d[d.length - 1 - n] ?? null; };
 const rateMonth = lastObs('A').month;
